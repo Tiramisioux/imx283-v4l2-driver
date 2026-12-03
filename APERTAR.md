@@ -56,7 +56,7 @@ overlay:
 
 ```
 camera_auto_detect=0
-dtoverlay=imx283[,cam0][,always-on][,link-frequency=360000000]
+dtoverlay=imx283[,cam0][,always-on][,link-frequency=360000000][,cef168]
 ```
 
 The brackets are optional parameters, comma separated:
@@ -66,6 +66,7 @@ The brackets are optional parameters, comma separated:
 | `cam0` | The camera is on the CAM0 connector. Leave it out for CAM1. |
 | `always-on` | Keep the camera power on all the time (for debugging hardware problems). |
 | `link-frequency=360000000` | Run the CSI-2 link at 360 MHz (720 Mbps per lane) instead of the default. |
+| `cef168` | A Pinefeat CEF168 Canon EF lens adapter is on the camera I2C bus (address `0x0d`): turns on its lens node and links it to the sensor (`lens-focus`), for focus, iris and libcamera autofocus. Needs `cef168.ko`, from the IMX477 driver package 0.0.3 (`Tiramisioux/imx477-v4l2-driver`, branch `apertar`, `./setup.sh`); without it the sensor waits for the lens driver and the camera stays absent. Apertar Core adds it to the line at start when `cef168.ko` is installed. |
 
 Examples:
 

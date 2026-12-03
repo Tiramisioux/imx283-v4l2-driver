@@ -34,6 +34,14 @@
 		};
 	};
 
+	/* Dormant: link the sensor to the lens controller (dtparam cef168) */
+	fragment@98 {
+		target = <&cam_node>;
+		__dormant__ {
+			lens-focus = <&vcm_node>;
+		};
+	};
+
 	reg_alwayson_frag: fragment@99 {
 		target = <&cam1_reg>;
 		__dormant__ {
@@ -47,6 +55,15 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			status = "okay";
+
+			/* Pinefeat CEF168 Canon EF lens controller. Off unless dtparam cef168 is given;
+			 * the driver is cef168.ko from the imx477 driver package (Tiramisioux/imx477-v4l2-driver, DKMS 0.0.3). */
+			vcm_node: cef168@d {
+				compatible = "pinefeat,cef168";
+				reg = <0x0d>;
+				status = "disabled";
+				vcc-supply = <&vdd_3v3_reg>;
+			};
 
 			cam_node: imx283@1a {
 				reg = <0x1a>;
@@ -96,6 +113,8 @@
 	};
 
 	__overrides__ {
+		cef168 = <&vcm_node>,"status",
+			 <0>,"=98";
 		rotation = <&cam_node>,"rotation:0";
 		orientation = <&cam_node>,"orientation:0";
 		media-controller = <&csi>,"brcm,media-controller?";
