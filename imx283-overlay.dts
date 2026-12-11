@@ -34,6 +34,44 @@
 		};
 	};
 
+	/*
+	 * Dormant (dtparam cef168-other-port): a CEF168 cabled to the other camera
+	 * connector than the sensor, for its I2C only (the 15-pin adapter beside a
+	 * 22-pin sensor). Its lens node goes on the other port's I2C bus, the sensor
+	 * links to it, and that port's power stays on. Default other port = CAM0;
+	 * with cam0 it is CAM1. The node name differs from cef168@d, so a second
+	 * imx283 line on that port (its disabled cef168@d) leaves it as it is.
+	 */
+	fragment@95 {
+		target = <&cam_node>;
+		__dormant__ {
+			lens-focus = <&vcm_other>;
+		};
+	};
+
+	lens_other_frag: fragment@96 {
+		target = <&i2c_csi_dsi0>;
+		__dormant__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			vcm_other: cef168-other-port@d {
+				compatible = "pinefeat,cef168";
+				reg = <0x0d>;
+				status = "okay";
+				vcc-supply = <&vdd_3v3_reg>;
+			};
+		};
+	};
+
+	reg_other_frag: fragment@97 {
+		target = <&cam0_reg>;
+		__dormant__ {
+			regulator-always-on;
+		};
+	};
+
 	/* Dormant: link the sensor to the lens controller (dtparam cef168) */
 	fragment@98 {
 		target = <&cam_node>;
@@ -115,6 +153,7 @@
 	__overrides__ {
 		cef168 = <&vcm_node>,"status",
 			 <0>,"=98";
+		cef168-other-port = <0>,"+95+96+97";
 		rotation = <&cam_node>,"rotation:0";
 		orientation = <&cam_node>,"orientation:0";
 		media-controller = <&csi>,"brcm,media-controller?";
@@ -124,7 +163,9 @@
 		       <&reg_frag>, "target:0=",<&cam0_reg>,
 		       <&reg_alwayson_frag>, "target:0=",<&cam0_reg>,
 		       <&cam_node>, "clocks:0=",<&cam0_clk>,
-		       <&cam_node>, "VANA-supply:0=",<&cam0_reg>;
+		       <&cam_node>, "VANA-supply:0=",<&cam0_reg>,
+		       <&lens_other_frag>, "target:0=",<&i2c_csi_dsi>,
+		       <&reg_other_frag>, "target:0=",<&cam1_reg>;
 		always-on = <0>, "+99";
 		/*
 		 * imx283.c validates against link_frequencies[] = { 720 MHz,
